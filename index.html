@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>がまんの森</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Yomogi&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: #e8f5e9;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+#app {
+  width: 100%;
+  max-width: 480px;
+  background: #fffdf8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #a8d8a8, #c8e6c8);
+  padding: 14px 16px 10px;
+  text-align: center;
+}
+.header h1 {
+  font-family: 'Yomogi', cursive;
+  font-size: 26px;
+  color: #2d5a2d;
+  margin-bottom: 4px;
+  letter-spacing: 2px;
+}
+.coin-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 17px;
+  color: #4a7c4a;
+  font-weight: bold;
+}
+.coin-icon { display: inline-flex; }
+
+/* World area */
+.world-area {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+}
+.town-svg {
+  width: 100%;
+  height: 100%;
+}
+.creatures-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.creature-wrapper {
+  position: absolute;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Praise */
+.praise {
+  text-align: center;
+  font-family: 'Yomogi', cursive;
+  font-size: 20px;
+  color: #d05090;
+  min-height: 34px;
+  padding: 4px;
+  transition: opacity 0.6s;
+}
+
+/* Progress */
+.progress-section {
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e8f5e9;
+}
+.progress-item { margin-bottom: 7px; }
+.progress-label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 3px;
+}
+.progress-bar-wrap {
+  background: #e8f5e9;
+  border-radius: 10px;
+  height: 10px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+.bar-creature { background: linear-gradient(90deg, #f9a8d4, #f472b6); }
+.bar-town     { background: linear-gradient(90deg, #86efac, #22c55e); }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #c8e6c8;
+  background: #f0f7f0;
+}
+.tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  cursor: pointer;
+  color: #666;
+  border: none;
+  background: none;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.tab.active {
+  color: #2d5a2d;
+  font-weight: bold;
+  border-bottom: 3px solid #4a7c4a;
+  margin-bottom: -2px;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Sections */
+.section {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e8f5e9;
+}
+.section-title {
+  font-family: 'Yomogi', cursive;
+  font-size: 15px;
+  color: #4a7c4a;
+  margin-bottom: 10px;
+}
+
+/* Gaman buttons */
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gaman-btn {
+  border: none;
+  border-radius: 16px;
+  padding: 10px 8px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.1s;
+  line-height: 1.3;
+  text-align: center;
+}
+.gaman-btn:active { transform: scale(0.95); opacity: 0.8; }
+
+/* Custom form */
+.custom-form {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.custom-form input {
+  border: 2px solid #c8e6c8;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.custom-form input[type=text] { flex: 1; min-width: 100px; }
+.custom-form input[type=number] { width: 64px; }
+.add-btn {
+  background: #a8d8a8;
+  border: none;
+  border-radius: 10px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #2d5a2d;
+  white-space: nowrap;
+}
+.del-btn {
+  background: none;
+  border: none;
+  color: #f9a8d4;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+/* Records */
+.records-list {
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #e8f5e9;
+  color: #555;
+  gap: 8px;
+}
+.record-name { flex: 1; }
+.record-coins { color: #d05090; font-weight: bold; white-space: nowrap; }
+.record-time  { color: #999; font-size: 11px; white-space: nowrap; }
+.today-count  { font-size: 13px; color: #4a7c4a; margin-bottom: 8px; }
+
+/* Creatures tab grid */
+.creatures-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding: 8px 0;
+}
+.creature-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.creature-card-name  { font-size: 12px; color: #555; margin-top: 2px; }
+.creature-card-count { font-size: 11px; color: #999; }
+
+/* Animations */
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.3); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes bounce {
+  0%,100% { transform: translateY(0) translateX(-50%); }
+  40%      { transform: translateY(-18px) translateX(-50%); }
+  70%      { transform: translateY(-8px) translateX(-50%); }
+}
+@keyframes eggWiggle {
+  0%,100% { transform: translateX(-50%) rotate(0deg); }
+  25%      { transform: translateX(-50%) rotate(-6deg); }
+  75%      { transform: translateX(-50%) rotate(6deg); }
+}
+@keyframes popIn {
+  0%   { transform: translateX(-50%) scale(0) translateY(20px); opacity: 0; }
+  65%  { transform: translateX(-50%) scale(1.25) translateY(-6px); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1) translateY(0); opacity: 1; }
+}
+@keyframes floatY {
+  0%,100% { transform: translateX(-50%) translateY(0px); }
+  50%      { transform: translateX(-50%) translateY(-5px); }
+}
+@keyframes floatYNoX {
+  0%,100% { transform: translateY(0px); }
+  50%      { transform: translateY(-5px); }
+}
+@keyframes townFade {
+  from { opacity: 0.4; }
+  to   { opacity: 1; }
+}
+
+.anim-fadein  { animation: fadeInScale 0.5s ease forwards; }
+.anim-bounce  { animation: bounce 0.7s ease; }
+.anim-wiggle  { animation: eggWiggle 0.7s ease-in-out infinite; }
+.anim-popin   { animation: popIn 0.5s ease forwards; }
+.anim-float   { animation: floatY 3s ease-in-out infinite; }
+.anim-float-nox { animation: floatYNoX 3s ease-in-out infinite; }
+.anim-townfade { animation: townFade 0.8s ease; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>がまんの森</h1>
+    <div class="coin-display">
+      <span class="coin-icon"><?xml version="1.0"?><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/><circle cx="11" cy="11" r="7" fill="#fcd34d"/><text x="11" y="15" text-anchor="middle" font-size="10" fill="#92400e" font-weight="bold">C</text></svg></span>
+      <span id="coinCount">0</span>
+      <span>コイン</span>
+    </div>
+  </div>
+
+  <!-- World -->
+  <div class="world-area">
+    <svg class="town-svg" id="townSvg" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="creatures-layer" id="creaturesLayer"></div>
+  </div>
+
+  <!-- Praise -->
+  <div class="praise" id="praiseMsg" style="opacity:0"></div>
+
+  <!-- Progress bars -->
+  <div class="progress-section">
+    <div class="progress-item">
+      <div class="progress-label" id="creatureLabel">たまごが出るまで: あと5コイン</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill bar-creature" id="creatureBar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="progress-item" style="margin-bottom:0">
+      <div class="progress-label" id="townLabel">街の成長（テント村まで）: あと15コイン</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill bar-town" id="townBar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('gaman')">がまん</button>
+    <button class="tab" onclick="switchTab('creatures')">なかま</button>
+    <button class="tab" onclick="switchTab('records')">きろく</button>
+  </div>
+
+  <!-- Tab: Gaman -->
+  <div class="tab-content active" id="tab-gaman">
+    <div class="section">
+      <div class="section-title">がまんしたこと</div>
+      <div class="btn-grid" id="gamanButtons"></div>
+    </div>
+    <div class="section">
+      <div class="section-title">カスタムボタンを追加</div>
+      <div class="custom-form">
+        <input type="text" id="customName" placeholder="がまんの名前" maxlength="20">
+        <input type="number" id="customCoins" placeholder="枚" min="1" max="99">
+        <button class="add-btn" onclick="addCustomButton()">追加</button>
+      </div>
+      <div id="customList"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Creatures -->
+  <div class="tab-content" id="tab-creatures">
+    <div class="section">
+      <div class="section-title">なかまたち</div>
+      <div class="creatures-grid" id="creaturesGrid"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Records -->
+  <div class="tab-content" id="tab-records">
+    <div class="section">
+      <div class="today-count" id="todayCount">今日のがまん: 0回</div>
+      <div class="records-list" id="recordsList"></div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+// ─── Constants ───────────────────────────────────────────────
+const PRAISE = ['えらい！','すごいね！','よく頑張った！','あなたは強い！','その調子！','がんばってる！'];
+const TYPES  = ['cat','rabbit','bear','tanuki','slime','dragon','ghost','devil'];
+const NAMES  = { cat:'ネコ', rabbit:'ウサギ', bear:'クマ', tanuki:'タヌキ', slime:'スライム', dragon:'ドラゴン', ghost:'ゴースト', devil:'小悪魔' };
+const TOWN_MILESTONES = [0,15,40,80,150];
+const TOWN_LABELS     = ['草原','テント村','小屋の集落','商店街','お城の街'];
+const BTN_COLORS = ['#fde68a','#fca5a5','#c4b5fd','#6ee7b7','#fdba74','#a5b4fc','#f9a8d4','#99f6e4'];
+const DEFAULT_BUTTONS = [
+  { id:'d1', name:'高いものを買わなかった', coins:5 },
+  { id:'d2', name:'安いものに変えた',       coins:3 },
+  { id:'d3', name:'お気に入りだけにした',   coins:2 },
+  { id:'d4', name:'ページを閉じた',         coins:4 },
+];
+
+// ─── State ───────────────────────────────────────────────────
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('gamanMori2') || '{}');
+    return {
+      totalCoins:    s.totalCoins    || 0,
+      cycleBase:     s.cycleBase     || 0,
+      cyclePhase:    s.cyclePhase    || 'none', // none|egg|baby|adult
+      currentType:   s.currentType   || null,
+      creatures:     s.creatures     || [],
+      records:       s.records       || [],
+      customButtons: s.customButtons || [],
+      townStage:     s.townStage     || 0,
+    };
+  } catch(e) {
+    return { totalCoins:0, cycleBase:0, cyclePhase:'none', currentType:null, creatures:[], records:[], customButtons:[], townStage:0 };
+  }
+}
+let state = loadState();
+function saveState() { localStorage.setItem('gamanMori2', JSON.stringify(state)); }
+
+// ─── Cycle logic ─────────────────────────────────────────────
+function cycleCoins() { return state.totalCoins - state.cycleBase; }
+
+// Returns array of events that fired this coin addition
+function advanceCycle(oldTotal) {
+  const events = [];
+  let oldCC = oldTotal - state.cycleBase;
+
+  // Loop handles edge cases where coins skip multiple thresholds
+  for (let i = 0; i < 10; i++) {
+    const cc = cycleCoins();
+    if (state.cyclePhase === 'none' && cc >= 5) {
+      state.cyclePhase = 'egg';
+      state.currentType = TYPES[Math.floor(Math.random() * TYPES.length)];
+      events.push('egg');
+    } else if (state.cyclePhase === 'egg' && cc >= 10) {
+      state.cyclePhase = 'baby';
+      events.push('baby');
+    } else if (state.cyclePhase === 'baby' && cc >= 20) {
+      state.cyclePhase = 'adult';
+      events.push('adult');
+      // Commit adult creature
+      state.creatures.push({
+        type: state.currentType,
+        id: Date.now() + Math.random(),
+        x: 5 + Math.random() * 80,
+      });
+      // Start new cycle
+      state.cycleBase += 20;
+      state.cyclePhase = 'none';
+      state.currentType = null;
+    } else {
+      break;
+    }
+  }
+  return events;
+}
+
+function getTownStage(coins) {
+  for (let i = TOWN_MILESTONES.length - 1; i >= 0; i--) {
+    if (coins >= TOWN_MILESTONES[i]) return i;
+  }
+  return 0;
+}
+
+// ─── Add coins ───────────────────────────────────────────────
+let praiseTimer = null;
+function addCoins(amount, btnName) {
+  const oldTotal = state.totalCoins;
+  const oldTown  = state.townStage;
+  state.totalCoins += amount;
+  state.townStage = getTownStage(state.totalCoins);
+
+  const events    = advanceCycle(oldTotal);
+  const townDelta = state.townStage !== oldTown;
+
+  state.records.unshift({
+    name:  btnName,
+    coins: amount,
+    time:  new Date().toLocaleTimeString('ja-JP', { hour:'2-digit', minute:'2-digit' }),
+    date:  new Date().toLocaleDateString('ja-JP'),
+  });
+
+  saveState();
+  renderAll(events, townDelta);
+  showPraise();
+}
+
+// ─── SVG: Egg ─────────────────────────────────────────────────
+function eggSvg(size=52) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 52 52">
+    <ellipse cx="26" cy="30" rx="17" ry="21" fill="#fffde7" stroke="#f9a825" stroke-width="2"/>
+    <ellipse cx="26" cy="30" rx="11" ry="15" fill="#fff9c4" opacity="0.5"/>
+    <ellipse cx="20" cy="22" rx="4" ry="6" fill="#fff" opacity="0.5"/>
+  </svg>`;
+}
+
+// ─── SVG: Creatures ──────────────────────────────────────────
+function creatureSvg(type, stage, size=60) {
+  const defs = {
+    cat: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <polygon points="12,22 18,32 6,32"  fill="#fff" stroke="#f9a8d4" stroke-width="1.5"/>
+        <polygon points="48,22 54,32 42,32" fill="#fff" stroke="#f9a8d4" stroke-width="1.5"/>
+        <polygon points="13,24 18,31 8,31"  fill="#fce4ec"/>
+        <polygon points="47,24 52,31 42,31" fill="#fce4ec"/>
+        <circle cx="30" cy="36" r="20" fill="#fff" stroke="#f9a8d4" stroke-width="1.5"/>
+        <circle cx="23" cy="35" r="3.5" fill="#1a1a1a"/>
+        <circle cx="37" cy="35" r="3.5" fill="#1a1a1a"/>
+        <circle cx="24.2" cy="33.8" r="1.3" fill="#fff"/>
+        <circle cx="38.2" cy="33.8" r="1.3" fill="#fff"/>
+        <ellipse cx="30" cy="41" rx="3" ry="2.3" fill="#f9a8d4"/>
+        <line x1="20" y1="39" x2="10" y2="37" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="20" y1="41" x2="10" y2="41" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="40" y1="39" x2="50" y2="37" stroke="#ddd" stroke-width="1.2"/>
+        <line x1="40" y1="41" x2="50" y2="41" stroke="#ddd" stroke-width="1.2"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <polygon points="14,26 22,40 6,40"   fill="#fff" stroke="#f9a8d4" stroke-width="2"/>
+        <polygon points="66,26 74,40 58,40"  fill="#fff" stroke="#f9a8d4" stroke-width="2"/>
+        <polygon points="15,28 21,38 9,38"   fill="#fce4ec"/>
+        <polygon points="65,28 71,38 59,38"  fill="#fce4ec"/>
+        <circle cx="40" cy="46" r="27" fill="#fff" stroke="#f9a8d4" stroke-width="2"/>
+        <circle cx="31" cy="45" r="5.5" fill="#1a1a1a"/>
+        <circle cx="49" cy="45" r="5.5" fill="#1a1a1a"/>
+        <circle cx="32.5" cy="43.5" r="2" fill="#fff"/>
+        <circle cx="50.5" cy="43.5" r="2" fill="#fff"/>
+        <ellipse cx="40" cy="54" rx="4" ry="3" fill="#f9a8d4"/>
+        <path d="M35,59 Q40,64 45,59" stroke="#f9a8d4" stroke-width="1.5" fill="none"/>
+        <line x1="26" y1="50" x2="12" y2="47" stroke="#ddd" stroke-width="1.5"/>
+        <line x1="26" y1="53" x2="12" y2="53" stroke="#ddd" stroke-width="1.5"/>
+        <line x1="54" y1="50" x2="68" y2="47" stroke="#ddd" stroke-width="1.5"/>
+        <line x1="54" y1="53" x2="68" y2="53" stroke="#ddd" stroke-width="1.5"/>
+        <path d="M62,72 Q74,60 72,46" stroke="#f9a8d4" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+    },
+    rabbit: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <ellipse cx="18" cy="20" rx="6" ry="14" fill="#fef9e7" stroke="#f0d9a0" stroke-width="1.5"/>
+        <ellipse cx="42" cy="20" rx="6" ry="14" fill="#fef9e7" stroke="#f0d9a0" stroke-width="1.5"/>
+        <ellipse cx="18" cy="20" rx="3.5" ry="10" fill="#fce4ec"/>
+        <ellipse cx="42" cy="20" rx="3.5" ry="10" fill="#fce4ec"/>
+        <circle cx="30" cy="38" r="18" fill="#fef9e7" stroke="#f0d9a0" stroke-width="1.5"/>
+        <circle cx="24" cy="37" r="3.5" fill="#1a1a1a"/>
+        <circle cx="36" cy="37" r="3.5" fill="#1a1a1a"/>
+        <circle cx="25.2" cy="35.8" r="1.3" fill="#fff"/>
+        <circle cx="37.2" cy="35.8" r="1.3" fill="#fff"/>
+        <ellipse cx="30" cy="43" rx="2.8" ry="2.2" fill="#f9a8d4"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <ellipse cx="24" cy="24" rx="8" ry="20" fill="#fef9e7" stroke="#f0d9a0" stroke-width="2"/>
+        <ellipse cx="56" cy="24" rx="8" ry="20" fill="#fef9e7" stroke="#f0d9a0" stroke-width="2"/>
+        <ellipse cx="24" cy="24" rx="5" ry="15" fill="#fce4ec"/>
+        <ellipse cx="56" cy="24" rx="5" ry="15" fill="#fce4ec"/>
+        <circle cx="40" cy="52" r="24" fill="#fef9e7" stroke="#f0d9a0" stroke-width="2"/>
+        <circle cx="32" cy="50" r="5.5" fill="#1a1a1a"/>
+        <circle cx="48" cy="50" r="5.5" fill="#1a1a1a"/>
+        <circle cx="33.5" cy="48.5" r="2" fill="#fff"/>
+        <circle cx="49.5" cy="48.5" r="2" fill="#fff"/>
+        <ellipse cx="40" cy="59" rx="4" ry="3.2" fill="#f9a8d4"/>
+        <path d="M35,64 Q40,69 45,64" stroke="#f9a8d4" stroke-width="1.8" fill="none"/>
+        <ellipse cx="62" cy="70" rx="12" ry="6" fill="#fef9e7" stroke="#f0d9a0" stroke-width="1.5"/>
+      </svg>`,
+    },
+    bear: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <circle cx="14" cy="18" r="9" fill="#c8956c" stroke="#a0724a" stroke-width="1.5"/>
+        <circle cx="46" cy="18" r="9" fill="#c8956c" stroke="#a0724a" stroke-width="1.5"/>
+        <circle cx="14" cy="18" r="5" fill="#e8c4a0"/>
+        <circle cx="46" cy="18" r="5" fill="#e8c4a0"/>
+        <circle cx="30" cy="34" r="21" fill="#c8956c" stroke="#a0724a" stroke-width="1.5"/>
+        <ellipse cx="30" cy="43" rx="10" ry="7" fill="#e8c4a0"/>
+        <circle cx="23" cy="32" r="3.5" fill="#1a1a1a"/>
+        <circle cx="37" cy="32" r="3.5" fill="#1a1a1a"/>
+        <circle cx="24.2" cy="30.8" r="1.3" fill="#fff"/>
+        <circle cx="38.2" cy="30.8" r="1.3" fill="#fff"/>
+        <ellipse cx="30" cy="41" rx="3" ry="2.5" fill="#a0724a"/>
+        <path d="M27,46 Q30,50 33,46" stroke="#a0724a" stroke-width="1.5" fill="none"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <circle cx="18" cy="22" r="13" fill="#c8956c" stroke="#a0724a" stroke-width="2"/>
+        <circle cx="62" cy="22" r="13" fill="#c8956c" stroke="#a0724a" stroke-width="2"/>
+        <circle cx="18" cy="22" r="8"  fill="#e8c4a0"/>
+        <circle cx="62" cy="22" r="8"  fill="#e8c4a0"/>
+        <circle cx="40" cy="48" r="28" fill="#c8956c" stroke="#a0724a" stroke-width="2"/>
+        <ellipse cx="40" cy="60" rx="14" ry="9" fill="#e8c4a0"/>
+        <circle cx="31" cy="44" r="5.5" fill="#1a1a1a"/>
+        <circle cx="49" cy="44" r="5.5" fill="#1a1a1a"/>
+        <circle cx="32.5" cy="42.5" r="2" fill="#fff"/>
+        <circle cx="50.5" cy="42.5" r="2" fill="#fff"/>
+        <ellipse cx="40" cy="57" rx="4.5" ry="3.5" fill="#a0724a"/>
+        <path d="M35,63 Q40,68 45,63" stroke="#a0724a" stroke-width="2" fill="none"/>
+      </svg>`,
+    },
+    tanuki: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <circle cx="12" cy="16" r="8" fill="#9e9e9e" stroke="#757575" stroke-width="1.5"/>
+        <circle cx="48" cy="16" r="8" fill="#9e9e9e" stroke="#757575" stroke-width="1.5"/>
+        <circle cx="30" cy="34" r="20" fill="#9e9e9e" stroke="#757575" stroke-width="1.5"/>
+        <ellipse cx="21" cy="30" rx="8" ry="5.5" fill="#616161" opacity="0.45"/>
+        <ellipse cx="39" cy="30" rx="8" ry="5.5" fill="#616161" opacity="0.45"/>
+        <circle cx="24" cy="32" r="3.5" fill="#1a1a1a"/>
+        <circle cx="36" cy="32" r="3.5" fill="#1a1a1a"/>
+        <circle cx="25.2" cy="30.8" r="1.3" fill="#fff"/>
+        <circle cx="37.2" cy="30.8" r="1.3" fill="#fff"/>
+        <ellipse cx="30" cy="38" rx="3" ry="2.3" fill="#616161"/>
+        <path d="M26,44 Q30,48 34,44" stroke="#757575" stroke-width="1.5" fill="none"/>
+        <ellipse cx="30" cy="56" rx="15" ry="8" fill="#e0e0e0" stroke="#bdbdbd" stroke-width="1.5"/>
+        <ellipse cx="30" cy="56" rx="9" ry="4.5" fill="#f5f5f5"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <circle cx="16" cy="20" r="11" fill="#9e9e9e" stroke="#757575" stroke-width="2"/>
+        <circle cx="64" cy="20" r="11" fill="#9e9e9e" stroke="#757575" stroke-width="2"/>
+        <circle cx="40" cy="44" r="26" fill="#9e9e9e" stroke="#757575" stroke-width="2"/>
+        <ellipse cx="29" cy="39" rx="11" ry="7.5" fill="#616161" opacity="0.45"/>
+        <ellipse cx="51" cy="39" rx="11" ry="7.5" fill="#616161" opacity="0.45"/>
+        <circle cx="32" cy="43" r="5.5" fill="#1a1a1a"/>
+        <circle cx="48" cy="43" r="5.5" fill="#1a1a1a"/>
+        <circle cx="33.5" cy="41.5" r="2" fill="#fff"/>
+        <circle cx="49.5" cy="41.5" r="2" fill="#fff"/>
+        <ellipse cx="40" cy="52" rx="4.5" ry="3.5" fill="#616161"/>
+        <path d="M34,59 Q40,65 46,59" stroke="#757575" stroke-width="2" fill="none"/>
+        <ellipse cx="66" cy="66" rx="20" ry="11" fill="#e0e0e0" stroke="#bdbdbd" stroke-width="2"/>
+        <ellipse cx="66" cy="66" rx="13" ry="7"  fill="#f5f5f5"/>
+      </svg>`,
+    },
+    slime: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <path d="M10,38 Q8,24 14,17 Q20,9 30,9 Q40,9 46,17 Q52,24 50,38 Q50,52 30,53 Q10,52 10,38Z"
+              fill="#b2ebf2" stroke="#80deea" stroke-width="1.5"/>
+        <circle cx="24" cy="33" r="4.5" fill="#1a1a1a"/>
+        <circle cx="36" cy="33" r="4.5" fill="#1a1a1a"/>
+        <circle cx="25.5" cy="31.5" r="1.8" fill="#fff"/>
+        <circle cx="37.5" cy="31.5" r="1.8" fill="#fff"/>
+        <path d="M26,42 Q30,46 34,42" stroke="#80deea" stroke-width="1.5" fill="none"/>
+        <ellipse cx="30" cy="13" rx="5" ry="4" fill="#e0f7fa" opacity="0.7"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <path d="M8,50 Q5,32 12,22 Q20,10 40,10 Q60,10 68,22 Q75,32 72,50 Q70,68 40,70 Q10,68 8,50Z"
+              fill="#b2ebf2" stroke="#80deea" stroke-width="2"/>
+        <circle cx="30" cy="44" r="6.5" fill="#1a1a1a"/>
+        <circle cx="50" cy="44" r="6.5" fill="#1a1a1a"/>
+        <circle cx="32" cy="42" r="2.5" fill="#fff"/>
+        <circle cx="52" cy="42" r="2.5" fill="#fff"/>
+        <path d="M33,57 Q40,63 47,57" stroke="#80deea" stroke-width="2" fill="none"/>
+        <ellipse cx="40" cy="15" rx="7" ry="5.5" fill="#e0f7fa" opacity="0.7"/>
+        <ellipse cx="56" cy="19" rx="4"  ry="3"   fill="#e0f7fa" opacity="0.55"/>
+      </svg>`,
+    },
+    dragon: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <path d="M8,27 Q2,16 12,18 Q17,19 14,29Z" fill="#a5d6a7" stroke="#66bb6a" stroke-width="1.5"/>
+        <path d="M52,27 Q58,16 48,18 Q43,19 46,29Z" fill="#a5d6a7" stroke="#66bb6a" stroke-width="1.5"/>
+        <ellipse cx="30" cy="36" rx="19" ry="18" fill="#a5d6a7" stroke="#66bb6a" stroke-width="1.5"/>
+        <polygon points="24,15 28,8 32,15"  fill="#ef9a9a" stroke="#e57373" stroke-width="1"/>
+        <polygon points="20,17 23,10 27,17" fill="#ef9a9a" stroke="#e57373" stroke-width="1"/>
+        <circle cx="24" cy="34" r="4" fill="#1a1a1a"/>
+        <circle cx="36" cy="34" r="4" fill="#1a1a1a"/>
+        <circle cx="25.2" cy="32.8" r="1.5" fill="#fff"/>
+        <circle cx="37.2" cy="32.8" r="1.5" fill="#fff"/>
+        <path d="M26,43 Q30,47 34,43" stroke="#66bb6a" stroke-width="1.5" fill="none"/>
+        <ellipse cx="30" cy="49" rx="6" ry="3" fill="#c8e6c9"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <path d="M10,34 Q2,18 16,22 Q22,24 18,36Z" fill="#a5d6a7" stroke="#66bb6a" stroke-width="2"/>
+        <path d="M70,34 Q78,18 64,22 Q58,24 62,36Z" fill="#a5d6a7" stroke="#66bb6a" stroke-width="2"/>
+        <ellipse cx="40" cy="48" rx="25" ry="23" fill="#a5d6a7" stroke="#66bb6a" stroke-width="2"/>
+        <polygon points="32,18 38,8 44,18"  fill="#ef9a9a" stroke="#e57373" stroke-width="1.5"/>
+        <polygon points="26,20 30,11 35,20" fill="#ef9a9a" stroke="#e57373" stroke-width="1.5"/>
+        <circle cx="32" cy="46" r="6" fill="#1a1a1a"/>
+        <circle cx="48" cy="46" r="6" fill="#1a1a1a"/>
+        <circle cx="33.8" cy="44.2" r="2.2" fill="#fff"/>
+        <circle cx="49.8" cy="44.2" r="2.2" fill="#fff"/>
+        <path d="M34,57 Q40,63 46,57" stroke="#66bb6a" stroke-width="2" fill="none"/>
+        <ellipse cx="40" cy="65" rx="10" ry="4" fill="#c8e6c9"/>
+        <path d="M64,70 Q74,58 70,44" stroke="#66bb6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`,
+    },
+    ghost: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <path d="M13,52 Q13,22 20,14 Q26,7 30,7 Q34,7 40,14 Q47,22 47,52 Q41,45 36,49 Q30,53 24,49 Q19,45 13,52Z"
+              fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1.5"/>
+        <line x1="22" y1="30" x2="30" y2="32" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="38" y1="30" x2="30" y2="32" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M23,38 Q30,42 37,38" stroke="#bdbdbd" stroke-width="1.5" fill="none"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <path d="M14,74 Q14,28 22,18 Q30,8 40,8 Q50,8 58,18 Q66,28 66,74 Q58,64 50,68 Q44,72 40,68 Q36,72 30,68 Q22,64 14,74Z"
+              fill="#f5f5f5" stroke="#e0e0e0" stroke-width="2"/>
+        <line x1="28" y1="38" x2="38" y2="41" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="52" y1="38" x2="42" y2="41" stroke="#1a1a1a" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M30,53 Q40,58 50,53" stroke="#bdbdbd" stroke-width="2" fill="none"/>
+        <circle cx="24" cy="24" r="3.5" fill="#eceff1" opacity="0.7"/>
+        <circle cx="56" cy="24" r="3.5" fill="#eceff1" opacity="0.7"/>
+      </svg>`,
+    },
+    devil: {
+      baby: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 60 60">
+        <circle cx="30" cy="34" r="20" fill="#e1bee7" stroke="#ce93d8" stroke-width="1.5"/>
+        <path d="M19,16 L16,7 L25,17Z"  fill="#ce93d8" stroke="#ab47bc" stroke-width="1"/>
+        <path d="M41,16 L44,7 L35,17Z"  fill="#ce93d8" stroke="#ab47bc" stroke-width="1"/>
+        <circle cx="24" cy="33" r="3.5" fill="#1a1a1a"/>
+        <circle cx="36" cy="33" r="3.5" fill="#1a1a1a"/>
+        <circle cx="25.2" cy="31.8" r="1.3" fill="#fff"/>
+        <circle cx="37.2" cy="31.8" r="1.3" fill="#fff"/>
+        <path d="M25,41 Q27,38 30,41 Q33,38 35,41" stroke="#ab47bc" stroke-width="1.5" fill="none"/>
+        <path d="M46,52 Q54,44 51,35" stroke="#ce93d8" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="51" cy="33" r="3.2" fill="#e1bee7" stroke="#ce93d8" stroke-width="1"/>
+      </svg>`,
+      adult: (s) => `<svg width="${s}" height="${s}" viewBox="0 0 80 80">
+        <circle cx="40" cy="46" r="26" fill="#e1bee7" stroke="#ce93d8" stroke-width="2"/>
+        <path d="M25,20 L21,8 L33,22Z"  fill="#ce93d8" stroke="#ab47bc" stroke-width="1.5"/>
+        <path d="M55,20 L59,8 L47,22Z"  fill="#ce93d8" stroke="#ab47bc" stroke-width="1.5"/>
+        <circle cx="32" cy="44" r="5.5" fill="#1a1a1a"/>
+        <circle cx="48" cy="44" r="5.5" fill="#1a1a1a"/>
+        <circle cx="33.5" cy="42.5" r="2" fill="#fff"/>
+        <circle cx="49.5" cy="42.5" r="2" fill="#fff"/>
+        <path d="M32,56 Q36,51 40,56 Q44,51 48,56" stroke="#ab47bc" stroke-width="2" fill="none"/>
+        <path d="M64,72 Q74,60 69,47" stroke="#ce93d8" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="69" cy="45" r="4.5" fill="#e1bee7" stroke="#ce93d8" stroke-width="1.5"/>
+      </svg>`,
+    },
+  };
+  return defs[type]?.[stage]?.(size) || '';
+}
+
+// ─── SVG: Town ───────────────────────────────────────────────
+function townSvg(stage) {
+  let s = '';
+  // Sky + clouds
+  s += `<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#c8e6c9"/>
+      <stop offset="100%" stop-color="#a5d6a7"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="220" fill="url(#sky)"/>
+  <ellipse cx="80"  cy="38" rx="42" ry="20" fill="white" opacity="0.65"/>
+  <ellipse cx="100" cy="32" rx="30" ry="17" fill="white" opacity="0.65"/>
+  <ellipse cx="360" cy="46" rx="38" ry="18" fill="white" opacity="0.55"/>
+  <ellipse cx="382" cy="40" rx="26" ry="15" fill="white" opacity="0.55"/>`;
+
+  // Ground
+  s += `
+  <ellipse cx="110" cy="210" rx="170" ry="75" fill="#81c784"/>
+  <ellipse cx="380" cy="215" rx="185" ry="85" fill="#66bb6a"/>
+  <ellipse cx="240" cy="218" rx="290" ry="55" fill="#a5d6a7"/>
+  <rect x="0" y="200" width="480" height="20" fill="#81c784"/>`;
+
+  // Flowers
+  s += `
+  <circle cx="38"  cy="200" r="4" fill="#f48fb1"/>
+  <circle cx="58"  cy="196" r="3" fill="#fff59d"/>
+  <circle cx="418" cy="198" r="4" fill="#f48fb1"/>
+  <circle cx="448" cy="202" r="3" fill="#ce93d8"/>
+  <circle cx="200" cy="197" r="3" fill="#fff59d"/>
+  <circle cx="310" cy="200" r="4" fill="#80cbc4"/>`;
+
+  if (stage === 0) {
+    // Trees only
+    s += `
+    <rect x="90" y="154" width="9" height="50" fill="#795548"/>
+    <circle cx="94" cy="146" r="22" fill="#4caf50"/>
+    <circle cx="83" cy="155" r="15" fill="#66bb6a"/>
+    <circle cx="105" cy="153" r="15" fill="#388e3c"/>
+    <rect x="368" y="150" width="9" height="54" fill="#795548"/>
+    <circle cx="372" cy="142" r="24" fill="#4caf50"/>
+    <circle cx="360" cy="153" r="16" fill="#66bb6a"/>
+    <circle cx="384" cy="151" r="17" fill="#388e3c"/>`;
+  } else if (stage === 1) {
+    // Tent
+    s += `
+    <polygon points="200,200 240,136 280,200" fill="#ef9a9a" stroke="#e57373" stroke-width="2"/>
+    <polygon points="218,200 240,152 262,200" fill="#ffccbc"/>
+    <polygon points="230,200 240,168 250,200" fill="white" opacity="0.55"/>
+    <rect x="82" y="158" width="8" height="46" fill="#795548"/>
+    <circle cx="86" cy="150" r="20" fill="#4caf50"/>
+    <rect x="368" y="153" width="8" height="51" fill="#795548"/>
+    <circle cx="372" cy="145" r="22" fill="#66bb6a"/>`;
+  } else if (stage === 2) {
+    // Hut
+    s += `
+    <rect x="188" y="166" width="104" height="38" fill="#ffe082" stroke="#ffca28" stroke-width="2"/>
+    <polygon points="178,168 240,124 302,168" fill="#ef9a9a" stroke="#e57373" stroke-width="2"/>
+    <rect x="225" y="178" width="30" height="26" fill="#a1887f"/>
+    <rect x="193" y="174" width="24" height="18" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <line x1="205" y1="174" x2="205" y2="192" stroke="#81d4fa" stroke-width="1"/>
+    <line x1="193" y1="183" x2="217" y2="183" stroke="#81d4fa" stroke-width="1"/>
+    <rect x="283" y="174" width="24" height="18" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <rect x="82" y="158" width="8" height="46" fill="#795548"/>
+    <circle cx="86" cy="150" r="20" fill="#4caf50"/>
+    <rect x="368" y="153" width="8" height="51" fill="#795548"/>
+    <circle cx="372" cy="145" r="22" fill="#66bb6a"/>`;
+  } else if (stage === 3) {
+    // Shopping street
+    s += `
+    <rect x="58"  cy="154" width="82" height="50" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+    <rect x="58"  y="154" width="82" height="50" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+    <polygon points="52,156 99,122 146,156" fill="#ef9a9a" stroke="#e57373" stroke-width="2"/>
+    <rect x="84" y="172" width="30" height="32" fill="#a1887f"/>
+    <rect x="63" y="162" width="20" height="16" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <rect x="117" y="162" width="20" height="16" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+
+    <rect x="199" y="148" width="82" height="56" fill="#f8bbd9" stroke="#f48fb1" stroke-width="2"/>
+    <polygon points="193,150 240,114 287,150" fill="#ce93d8" stroke="#ab47bc" stroke-width="2"/>
+    <rect x="225" y="168" width="30" height="36" fill="#a1887f"/>
+    <rect x="204" y="156" width="20" height="16" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <rect x="256" y="156" width="20" height="16" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+
+    <rect x="340" y="158" width="82" height="46" fill="#c8e6c9" stroke="#81c784" stroke-width="2"/>
+    <polygon points="334,160 381,128 428,160" fill="#80cbc4" stroke="#4db6ac" stroke-width="2"/>
+    <rect x="366" y="175" width="30" height="29" fill="#a1887f"/>
+    <rect x="345" y="166" width="20" height="16" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <rect x="395" y="166" width="20" height="16" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>`;
+  } else if (stage === 4) {
+    // Castle town
+    s += `
+    <rect x="38" y="162" width="72" height="42" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+    <polygon points="32,164 74,136 116,164" fill="#ce93d8" stroke="#ab47bc" stroke-width="2"/>
+    <rect x="64" y="178" width="20" height="26" fill="#a1887f"/>
+
+    <rect x="370" y="162" width="72" height="42" fill="#c8e6c9" stroke="#81c784" stroke-width="2"/>
+    <polygon points="364,164 406,136 448,164" fill="#80cbc4" stroke="#4db6ac" stroke-width="2"/>
+    <rect x="396" y="178" width="20" height="26" fill="#a1887f"/>
+
+    <rect x="155" y="96" width="170" height="108" fill="#ffe082" stroke="#f9a825" stroke-width="2"/>
+    <polygon points="148,98 240,52 332,98" fill="#ef9a9a" stroke="#e57373" stroke-width="2"/>
+    <rect x="155" y="116" width="44" height="88" fill="#ffcc80" stroke="#ffa726" stroke-width="2"/>
+    <polygon points="148,118 177,90 206,118" fill="#f48fb1" stroke="#f06292" stroke-width="2"/>
+    <rect x="281" y="116" width="44" height="88" fill="#ffcc80" stroke="#ffa726" stroke-width="2"/>
+    <polygon points="274,118 303,90 332,118" fill="#f48fb1" stroke="#f06292" stroke-width="2"/>
+    <path d="M218,204 Q218,178 240,178 Q262,178 262,204Z" fill="#8d6e63"/>
+    <circle cx="218" cy="126" r="11" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <circle cx="262" cy="126" r="11" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <rect x="230" y="138" width="20" height="22" fill="#b3e5fc" stroke="#81d4fa" stroke-width="1.5"/>
+    <line x1="240" y1="52" x2="240" y2="22" stroke="#9e9e9e" stroke-width="2.5"/>
+    <polygon points="240,22 268,34 240,46" fill="#ef5350"/>`;
+  }
+  return s;
+}
+
+// ─── Render ──────────────────────────────────────────────────
+function renderAll(events=[], townChanged=false) {
+  renderCoins();
+  renderTown(townChanged);
+  renderCreatures(events);
+  renderProgress();
+  renderButtons();
+  renderRecords();
+  renderCreaturesTab();
+}
+
+function renderCoins() {
+  document.getElementById('coinCount').textContent = state.totalCoins;
+}
+
+function renderTown(animate=false) {
+  const svg = document.getElementById('townSvg');
+  svg.innerHTML = townSvg(state.townStage);
+  if (animate) svg.classList.add('anim-townfade');
+  else svg.classList.remove('anim-townfade');
+}
+
+function renderCreatures(events=[]) {
+  const layer = document.getElementById('creaturesLayer');
+  layer.innerHTML = '';
+
+  // Adult creatures living in the forest
+  state.creatures.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'creature-wrapper anim-float-nox';
+    div.style.cssText = `left:${c.x}%; transform:translateX(-50%); animation-delay:${(i*0.37)%3}s`;
+    div.innerHTML = creatureSvg(c.type, 'adult', 58);
+    layer.appendChild(div);
+  });
+
+  // Current cycle display
+  if (state.cyclePhase === 'egg') {
+    const div = document.createElement('div');
+    div.className = 'creature-wrapper ' + (events.includes('egg') ? 'anim-fadein' : 'anim-wiggle');
+    div.style.cssText = 'left:50%; transform:translateX(-50%)';
+    div.innerHTML = eggSvg(54);
+    layer.appendChild(div);
+  } else if (state.cyclePhase === 'baby') {
+    const div = document.createElement('div');
+    div.className = 'creature-wrapper ' + (events.includes('baby') ? 'anim-popin' : 'anim-float');
+    div.style.cssText = 'left:50%; transform:translateX(-50%)';
+    div.innerHTML = creatureSvg(state.currentType, 'baby', 50);
+    layer.appendChild(div);
+  }
+}
+
+function renderProgress() {
+  const cc = cycleCoins();
+  let label, pct;
+
+  if (state.cyclePhase === 'none') {
+    const need = 5 - cc;
+    label = `たまごが出るまで: あと${need}コイン`;
+    pct   = (cc / 5) * 100;
+  } else if (state.cyclePhase === 'egg') {
+    const need = 10 - cc;
+    label = `孵化まで: あと${need}コイン`;
+    pct   = ((cc - 5) / 5) * 100;
+  } else if (state.cyclePhase === 'baby') {
+    const need = 20 - cc;
+    label = `成長まで: あと${need}コイン`;
+    pct   = ((cc - 10) / 10) * 100;
+  } else {
+    label = '次のたまごを待っています…';
+    pct   = 100;
+  }
+  document.getElementById('creatureLabel').textContent = label;
+  document.getElementById('creatureBar').style.width   = Math.min(100, pct) + '%';
+
+  const next = TOWN_MILESTONES.findIndex(t => t > state.totalCoins);
+  if (next === -1) {
+    document.getElementById('townLabel').textContent    = `街: ${TOWN_LABELS[4]}（最高レベル！）`;
+    document.getElementById('townBar').style.width      = '100%';
+  } else {
+    const prev = TOWN_MILESTONES[next - 1] || 0;
+    const need = TOWN_MILESTONES[next] - state.totalCoins;
+    const pct2 = ((state.totalCoins - prev) / (TOWN_MILESTONES[next] - prev)) * 100;
+    document.getElementById('townLabel').textContent    = `街の成長（${TOWN_LABELS[next]}まで）: あと${need}コイン`;
+    document.getElementById('townBar').style.width      = Math.min(100, pct2) + '%';
+  }
+}
+
+function renderButtons() {
+  const grid = document.getElementById('gamanButtons');
+  grid.innerHTML = '';
+  const all = [...DEFAULT_BUTTONS, ...state.customButtons];
+  all.forEach((btn, i) => {
+    const el = document.createElement('button');
+    el.className = 'gaman-btn';
+    el.style.background = BTN_COLORS[i % BTN_COLORS.length];
+    el.innerHTML = `<div>${btn.name}</div><div style="font-size:15px;font-weight:bold;margin-top:4px;">+${btn.coins}コイン</div>`;
+    el.onclick = () => addCoins(btn.coins, btn.name);
+    grid.appendChild(el);
+  });
+
+  const list = document.getElementById('customList');
+  list.innerHTML = '';
+  state.customButtons.forEach((btn, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #e8f5e9;font-size:13px;';
+    row.innerHTML = `<span style="flex:1">${btn.name}</span><span style="color:#888">+${btn.coins}</span>`;
+    const del = document.createElement('button');
+    del.className = 'del-btn';
+    del.textContent = '✕';
+    del.onclick = () => { state.customButtons.splice(i,1); saveState(); renderAll(); };
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+function renderRecords() {
+  const today = new Date().toLocaleDateString('ja-JP');
+  const cnt   = state.records.filter(r => r.date === today).length;
+  document.getElementById('todayCount').textContent = `今日のがまん: ${cnt}回`;
+
+  const list = document.getElementById('recordsList');
+  list.innerHTML = '';
+  state.records.slice(0, 60).forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'record-item';
+    div.innerHTML = `
+      <span class="record-name">${r.name}</span>
+      <span class="record-coins">+${r.coins}</span>
+      <span class="record-time">${r.time}</span>`;
+    list.appendChild(div);
+  });
+}
+
+function renderCreaturesTab() {
+  const grid = document.getElementById('creaturesGrid');
+  grid.innerHTML = '';
+  if (!state.creatures.length) {
+    grid.innerHTML = '<p style="color:#999;font-size:13px;text-align:center;padding:20px 0;width:100%">まだなかまがいません。<br>がまんしてコインをためよう！</p>';
+    return;
+  }
+  const counts = {};
+  state.creatures.forEach(c => { counts[c.type] = (counts[c.type]||0)+1; });
+  Object.entries(counts).forEach(([type, cnt]) => {
+    const card = document.createElement('div');
+    card.className = 'creature-card';
+    card.innerHTML = creatureSvg(type, 'adult', 64)
+      + `<div class="creature-card-name">${NAMES[type]}</div>`
+      + (cnt > 1 ? `<div class="creature-card-count">×${cnt}</div>` : '');
+    grid.appendChild(card);
+  });
+}
+
+// ─── Praise ──────────────────────────────────────────────────
+let praiseTimer = null;
+function showPraise() {
+  const el = document.getElementById('praiseMsg');
+  el.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  el.style.opacity = '1';
+  clearTimeout(praiseTimer);
+  praiseTimer = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+}
+
+// ─── Tabs ────────────────────────────────────────────────────
+function switchTab(name) {
+  ['gaman','creatures','records'].forEach((n,i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('active', n===name);
+    document.getElementById('tab-'+n).classList.toggle('active', n===name);
+  });
+}
+
+// ─── Custom button ───────────────────────────────────────────
+function addCustomButton() {
+  const name  = document.getElementById('customName').value.trim();
+  const coins = parseInt(document.getElementById('customCoins').value);
+  if (!name || !coins || coins < 1) return;
+  state.customButtons.push({ id:'c'+Date.now(), name, coins });
+  document.getElementById('customName').value  = '';
+  document.getElementById('customCoins').value = '';
+  saveState();
+  renderAll();
+}
+
+// ─── Init ─────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
